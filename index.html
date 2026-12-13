@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061225"><meta name="description" content="A little winter magic, made of light and glyphs. Merry Christmas.">
+<title>Frosted Christmas</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#061225;color:#e5fbff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+#stage{position:fixed;inset:0;touch-action:none}canvas{width:100%;height:100%;display:block;touch-action:none}
+.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse,transparent 42%,#01071299)}
+.top{position:absolute;top:max(18px,env(safe-area-inset-top));left:0;right:0;text-align:center;font-size:10px;letter-spacing:.3em;color:#8ac9df;pointer-events:none}
+.hint{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:10px;letter-spacing:.12em;color:#9ccbd8;pointer-events:none}
+.controls{position:absolute;right:16px;top:max(16px,env(safe-area-inset-top));display:flex;gap:8px}
+button{font:inherit;color:#e5fbff;background:#0c253caa;border:1px solid #91e1f54d;border-radius:99px;padding:10px 14px;font-size:11px;letter-spacing:.08em;backdrop-filter:blur(12px);cursor:pointer}
+button:focus-visible{outline:2px solid #b9f5ff;outline-offset:3px}
+#snapshot{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:22px;background:#010813c9;backdrop-filter:blur(12px)}
+#snapshot.open{display:flex}.panel{width:min(420px,100%);padding:18px;border:1px solid #a0e8fa55;border-radius:18px;background:linear-gradient(145deg,#113049f5,#051123fa)}
+.panel h2{font-size:14px;font-weight:500;letter-spacing:.18em;margin:2px 0 12px}#preview{width:100%;display:block;border-radius:10px;border:1px solid #8bd9ec44}
+.actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.actions button{flex:1}.muted{font-size:10px;color:#9fc6d4}
+@media(max-width:520px){.top{font-size:9px;letter-spacing:.2em}.hint{font-size:9px}.controls button{padding:9px 11px;font-size:10px}}
+</style></head><body><main id="stage" aria-label="Animated Christmas scene. Drag to rotate the crystal flower.">
+<canvas id="scene"></canvas><div class="vignette"></div><div class="top">A WINTER SIGNAL · 24.12</div>
+<div class="controls"><button id="replay">↻ REPLAY</button><button id="capture">✧ SNAPSHOT</button></div>
+<div class="hint">DRAG TO ROTATE · A LITTLE WINTER MAGIC</div>
+<section id="snapshot" role="dialog" aria-modal="true" aria-labelledby="snapTitle"><div class="panel"><h2 id="snapTitle">YOUR WINTER MOMENT</h2><img id="preview" alt="Snapshot of the Christmas scene"><p class="muted">Keep this little piece of winter.</p><div class="actions"><button id="download">DOWNLOAD PNG</button><button id="share">SHARE</button><button id="close">CLOSE</button></div></div></section>
+</main><script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,H=0,D=1,rot=-.48,tilt=.12,drag=false,lx=0,ly=0,auto=true,start=performance.now();
+const glyphs='@%#&*▓▒░◆◇◈✦╱╲│─',rnd=n=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*D;canvas.height=H*D;ctx.setTransform(D,0,0,D,0,0)}addEventListener('resize',resize);resize();
+const sc=()=>Math.min(W,H)*.31;
+function proj(p){let c=Math.cos(rot),s=Math.sin(rot),x=p.x*c+p.z*s,z=p.z*c-p.x*s,ct=Math.cos(tilt),st=Math.sin(tilt),y=p.y*ct-z*st,zz=p.y*st+z*ct;return{x:W/2+x*sc(),y:H*.71-y*sc()+zz*sc()*.22,z:zz}}
+function text(p,ch,color,size=9,a=1){let q=proj(p);ctx.save();ctx.globalAlpha=a;ctx.fillStyle=color;ctx.font=size+'px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ch,q.x,q.y);ctx.restore()}
+function stroke(a,b,color,width=1,alpha=1){let p=proj(a),q=proj(b);ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();ctx.restore()}
+function face(points,fill,edge){ctx.beginPath();points.forEach((p,i)=>{let q=proj(p);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=edge;ctx.stroke()}
+function gift(t){
+ let rise=Math.max(0,Math.min(1,(t-.45)/1.1)),h=.82,b=.08,top=1.02;
+ face([{x:-h,y:b,z:-h},{x:h,y:b,z:-h},{x:h,y:top,z:-h},{x:-h,y:top,z:-h}],'#27739422','#70d9ee88');
+ face([{x:h,y:b,z:-h},{x:h,y:b,z:h},{x:h,y:top,z:h},{x:h,y:top,z:-h}],'#104b7038','#70d9ee88');
+ face([{x:-h,y:b,z:h},{x:h,y:b,z:h},{x:h,y:top,z:h},{x:-h,y:top,z:h}],'#114d6f30','#70d9ee66');
+ let lid=(x,z)=>({x,y:top+rise*.55+Math.max(0,z)*rise*.95*.28,z});
+ face([lid(-.91,-.91),lid(.91,-.91),lid(.91,.91),lid(-.91,.91)],'#7edaee33','#b9f5ff');
+ for(let i=0;i<210;i++){let f=i%3,u=rnd(i+5)*1.64-.82,v=rnd(i+900)*.9+.1,p=f===0?{x:u,y:b+v*(top-b),z:-h-.006}:f===1?{x:h+.006,y:b+v*(top-b),z:u}:{x:u,y:top+.008,z:h+.006};text(p,glyphs[Math.floor(rnd(i+77)*glyphs.length)],i%5===0?'#e6fbff':i%2?'#75d9f1':'#3b91b5',7+rnd(i)*3,.5+rnd(i+2)*.4)}
+ stroke({x:0,y:b,z:-h},{x:0,y:top,z:-h},'#c9f8ff',5,.65);stroke({x:h,y:b,z:0},{x:h,y:top,z:0},'#c9f8ff',5,.65);text({x:-.16,y:top+.07,z:0},'◇','#eaffff',18);text({x:.16,y:top+.07,z:0},'◇','#eaffff',18)
+}
+function petal(layer,a,u,g){let ring=layer===0?.34:layer===1?.25:.16,len=(layer===0?.7:layer===1?.57:.42)*g,w=(layer===0?.25:layer===1?.22:.18)*g,r=ring+len*u,ang=a+(u-.15)*.28;return{x:Math.cos(ang)*r+Math.cos(ang)*w*Math.sin(u*Math.PI),z:Math.sin(ang)*r+Math.sin(ang)*w*Math.sin(u*Math.PI),y:1.02+g*(.15+u*.62)+layer*.08+Math.sin(u*Math.PI)*.12}}
+function flower(t){
+ let lift=Math.max(0,Math.min(1,(t-1.05)/3.2)),open=Math.max(0,Math.min(1,(t-2.1)/2.9));if(!lift)return;
+ stroke({x:0,y:1,z:0},{x:0,y:1.15+lift*.82,z:0},'#70e6f4',3,.9);
+ for(let i=0;i<2;i++){let s=i?1:-1,a={x:s*.02,y:1.35+lift*.45,z:0},b={x:s*.47,y:1.55+lift*.5,z:s*.08};stroke(a,b,'#6ed6e8',1.4,.75);for(let j=0;j<18;j++){let u=rnd(i*90+j);text({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u,z:a.z+(b.z-a.z)*u},'◇','#8defff',7,.55)}}
+ let pts=[];for(let l=0;l<3;l++)for(let n=0;n<9;n++){let a=n*Math.PI*2/9+l*.2;for(let j=0;j<104;j++){let u=(j%13)/12,v=Math.floor(j/13)/8,p=petal(l,a,u,open),side=(v-.5)*(l===0?.28:l===1?.23:.18)*open;p.x+=Math.cos(a+Math.PI/2)*side;p.z+=Math.sin(a+Math.PI/2)*side;if(rnd(j+n*99+l*700)>.1)pts.push({p,l,j})}}
+ pts.sort((a,b)=>proj(a.p).z-proj(b.p).z);for(let o of pts)text(o.p,glyphs[Math.floor(rnd(o.j*3+o.l*100)*glyphs.length)],o.j%9===0?'#f0ffff':o.l===0?'#8deeff':o.l===1?'#55c8e8':'#c4f8ff',7+rnd(o.j+o.l)*2,.45+open*.48);
+ for(let i=0;i<48;i++){let a=i*2.399,r=.025+rnd(i)*.105;text({x:Math.cos(a)*r,y:1.02+lift*.82+rnd(i+20)*.11,z:Math.sin(a)*r},i%3?'✦':'◆','#eaffff',8+rnd(i)*5,.85)}
+}
+const snow=Array.from({length:145},(_,i)=>({x:rnd(i+100)*2-1,z:rnd(i+300)*2-1,y:rnd(i+500)*3.8,v:.12+rnd(i+700)*.35,size:5+rnd(i+800)*5,phase:rnd(i+900)*6}));
+function background(time){let g=ctx.createRadialGradient(W*.5,H*.55,10,W*.5,H*.55,Math.max(W,H)*.68);g.addColorStop(0,'#153d58');g.addColorStop(.48,'#0b2039');g.addColorStop(1,'#040b19');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.save();ctx.globalAlpha=.13;ctx.strokeStyle='#74d6ed';for(let i=0;i<18;i++){ctx.beginPath();ctx.ellipse(W/2,H*.52+i*i*1.3,W*(.1+i*.045),H*(.012+i*.005),0,0,Math.PI*2);ctx.stroke()}ctx.restore();for(let i=0;i<42;i++){ctx.globalAlpha=.2+rnd(i+90)*.35;ctx.fillStyle='#b8f4ff';ctx.fillRect(rnd(i+20)*W,rnd(i+60)*H*.8,1.2,1.2)}ctx.globalAlpha=1}
+function render(now){let t=(now-start)/1000;if(!drag&&!reduced&&auto&&t>5)rot+=.0008;background(now);for(let i=0;i<snow.length;i++){let s=snow[i],y=(s.y-now*.0001*s.v)%3.8;text({x:s.x*2.5+Math.sin(now*.00025+s.phase)*.12,y,z:s.z*2.5},i%7===0?'✦':i%3?'·':'◇',i%4?'#b9f5ff':'#e9ffff',s.size,.25+rnd(i+now*.00002)*.5)}gift(t);flower(t);let a=Math.max(0,Math.min(1,(t-5.2)/1.7));if(a){ctx.save();ctx.globalAlpha=a;ctx.textAlign='center';ctx.shadowColor='#8beeff';ctx.shadowBlur=24;ctx.fillStyle='#e9fcff';ctx.font='500 '+Math.min(34,W*.075)+'px monospace';ctx.fillText('Merry Christmas',W/2,H*.17);ctx.shadowBlur=0;ctx.fillStyle='#83cde1';ctx.font='11px monospace';ctx.fillText('✦  A WISH MADE OF WINTER  ✦',W/2,H*.17+31);ctx.restore()}requestAnimationFrame(render)}requestAnimationFrame(render);
+canvas.addEventListener('pointerdown',e=>{drag=true;auto=false;lx=e.clientX;ly=e.clientY;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(!drag)return;rot+=(e.clientX-lx)*.008;tilt=Math.max(-.3,Math.min(.45,tilt+(e.clientY-ly)*.003));lx=e.clientX;ly=e.clientY});for(let ev of ['pointerup','pointercancel'])canvas.addEventListener(ev,()=>drag=false);
+document.getElementById('replay').onclick=()=>{start=performance.now();rot=-.48;tilt=.12;auto=true};
+let modal=document.getElementById('snapshot'),preview=document.getElementById('preview');document.getElementById('capture').onclick=()=>{preview.src=canvas.toDataURL('image/png');modal.classList.add('open')};document.getElementById('close').onclick=()=>modal.classList.remove('open');modal.onclick=e=>{if(e.target===modal)modal.classList.remove('open')};document.getElementById('download').onclick=()=>{let a=document.createElement('a');a.href=preview.src;a.download='frosted-christmas.png';a.click()};
+document.getElementById('share').onclick=async()=>{try{let blob=await(await fetch(preview.src)).blob(),file=new File([blob],'frosted-christmas.png',{type:'image/png'});if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file],title:'Merry Christmas'});else if(navigator.share)await navigator.share({title:'Merry Christmas',text:'A little winter magic.'});else alert('Sharing is not available here. Download the PNG instead.')}catch(e){if(e.name!=='AbortError')alert('Sharing unavailable. You can download the PNG instead.')}};
+addEventListener('keydown',e=>{if(e.key==='Escape')modal.classList.remove('open');if(e.key==='ArrowLeft')rot-=.15;if(e.key==='ArrowRight')rot+=.15});
+})();
+</script></body></html>

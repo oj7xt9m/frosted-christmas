@@ -16,58 +16,145 @@
 const canvas=document.getElementById('art'),ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});
 const glyphs='@%#&*+=:;░▒▓█◆◇◈✦╱╲│─';
 const palette=['#f4fcff','#d4f7ff','#a8e9fb','#77cde8','#e6d7ad','#c7ad78','#91cba5','#6da987','#a9b9d4'];
+const rosePalette=['#f7fdff','#e4faff','#c7f1fc','#a7e1f2','#83c9df','#d8e9f1'];
+const greenPalette=['#b8e0c5','#91cba5','#6da987','#4f8e76'];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a+(b-a)*t;
 const hash=n=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
-let W=0,H=0,D=1,phase='start',phaseAt=0,rotation=-.38,tilt=.09,lastDraw=0,frame=0,opening=0,flowerLift=0,acceptAt=0;
+let W=0,H=0,D=1,phase='start',phaseAt=0,rotation=-.38,tilt=.12,lastDraw=0,frame=0;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function resize(){D=Math.min(devicePixelRatio||1,1.15);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);ctx.setTransform(D,0,0,D,0,0)}
+function resize(){D=Math.min(devicePixelRatio||1,1.05);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);ctx.setTransform(D,0,0,D,0,0)}
 addEventListener('resize',resize);resize();
-const unit=()=>Math.min(W,H)*.29;
-function project(p,angle=rotation){const ca=Math.cos(angle),sa=Math.sin(angle),x=p.x*ca+p.z*sa,z=p.z*ca-p.x*sa,ct=Math.cos(tilt),st=Math.sin(tilt),y=p.y*ct-z*st,zz=p.y*st+z*ct,k=4.7/(4.7+zz*.2);return{x:W*.5+x*unit()*k,y:H*.58-y*unit()*k+zz*unit()*.12,z:zz,k}}
-function put(p,ch,col,size=5.2,alpha=1){const q=project(p);if(q.x<-12||q.x>W+12||q.y<-12||q.y>H+12)return;ctx.globalAlpha=alpha;ctx.fillStyle=col;ctx.font='bold '+size+'px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ch,q.x,q.y)}
-function segment(a,b,col='#9bcfe0',alpha=.7){for(let i=0;i<=12;i++){const t=i/12;put({x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),z:mix(a.z,b.z,t)},i%4?'·':'◆',col,3.8,alpha)}}
-function glyphText(text,cx,cy,size,alpha=1){const off=document.createElement('canvas'),o=off.getContext('2d');off.width=Math.ceil(text.length*size*.72+8);off.height=Math.ceil(size*1.5+8);o.font='600 '+size+'px monospace';o.textBaseline='middle';o.fillStyle='#fff';o.fillText(text,3,off.height/2);const data=o.getImageData(0,0,off.width,off.height).data,pts=[];for(let y=0;y<off.height;y+=2)for(let x=0;x<off.width;x+=2)if(data[(y*off.width+x)*4+3]>100)pts.push([x-off.width/2,y-off.height/2]);for(let i=0;i<pts.length;i++){const [x,y]=pts[i],col=palette[(i+Math.floor(frame/12))%palette.length];ctx.globalAlpha=alpha*(.72+.28*hash(i+text.length));ctx.fillStyle=col;ctx.font='bold 3.7px monospace';ctx.fillText(glyphs[Math.floor(hash(i+text.charCodeAt(0))*glyphs.length)],cx+x,cy+y)}ctx.globalAlpha=1}
-function background(now){ctx.fillStyle='#030812';ctx.fillRect(0,0,W,H);
- for(let i=0;i<70;i++){const x=(hash(i+7)*W+Math.sin(now*.00018+i)*5+W)%W,y=(hash(i+170)*H+now*(.008+hash(i+50)*.018))%(H+8);ctx.globalAlpha=.35+hash(i+90)*.5;ctx.fillStyle=palette[i%4];ctx.font=(4+hash(i+30)*2.4)+'px monospace';ctx.fillText(i%13===0?'✦':i%4?'·':'❄',x,y)}ctx.globalAlpha=1;
+const unit=()=>Math.min(W,H)*.30;
+function project(p,angle=rotation){
+ const ca=Math.cos(angle),sa=Math.sin(angle),x=p.x*ca+p.z*sa,z=p.z*ca-p.x*sa;
+ const ct=Math.cos(tilt),st=Math.sin(tilt),y=p.y*ct-z*st,zz=p.y*st+z*ct,k=4.9/(4.9+zz*.22);
+ return{x:W*.5+x*unit()*k,y:H*.59-y*unit()*k+zz*unit()*.11,z:zz,k};
+}
+function put(p,ch,col,size=4.3,alpha=1){
+ const q=project(p);if(q.x<-9||q.x>W+9||q.y<-9||q.y>H+9)return;
+ ctx.globalAlpha=alpha;ctx.fillStyle=col;ctx.font='bold '+size+'px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ch,q.x,q.y);
+}
+function segment(a,b,col,alpha=.8,steps=9){
+ for(let i=0;i<=steps;i++){const t=i/steps;put({x:mix(a.x,b.x,t),y:mix(a.y,b.y,t),z:mix(a.z,b.z,t)},i%3===0?'◇':'·',col,3.7,alpha)}
+}
+function glyphText(text,cx,cy,size,alpha=1){
+ const off=document.createElement('canvas'),o=off.getContext('2d');off.width=Math.ceil(text.length*size*.72+8);off.height=Math.ceil(size*1.5+8);
+ o.font='600 '+size+'px monospace';o.textBaseline='middle';o.fillStyle='#fff';o.fillText(text,3,off.height/2);
+ const data=o.getImageData(0,0,off.width,off.height).data,pts=[];
+ for(let y=0;y<off.height;y+=2)for(let x=0;x<off.width;x+=2)if(data[(y*off.width+x)*4+3]>100)pts.push([x-off.width/2,y-off.height/2]);
+ for(let i=0;i<pts.length;i++){const [x,y]=pts[i],col=palette[(i+Math.floor(frame/16))%palette.length];ctx.globalAlpha=alpha*(.78+.22*hash(i+text.length));ctx.fillStyle=col;ctx.font='bold 3.5px monospace';ctx.fillText(glyphs[Math.floor(hash(i+text.charCodeAt(0))*glyphs.length)],cx+x,cy+y)}
+ ctx.globalAlpha=1;
+}
+function background(now){
+ ctx.fillStyle='#030812';ctx.fillRect(0,0,W,H);
+ for(let i=0;i<58;i++){const x=(hash(i+7)*W+Math.sin(now*.00018+i)*4+W)%W,y=(hash(i+170)*H+now*(.006+hash(i+50)*.014))%(H+8);
+ ctx.globalAlpha=.32+hash(i+90)*.48;ctx.fillStyle=palette[i%4];ctx.font=(3.8+hash(i+30)*1.7)+'px monospace';ctx.fillText(i%17===0?'✦':i%4?'·':'❄',x,y)}
+ ctx.globalAlpha=1;
 }
 function surfacePoint(face,u,v){const s=.78,b=-.72,t=.92;if(face===0)return{x:u*s,y:b+v*(t-b),z:-s};if(face===1)return{x:s,y:b+v*(t-b),z:u*s};if(face===2)return{x:u*s,y:b+v*(t-b),z:s};return{x:-s,y:b+v*(t-b),z:u*s}}
-function drawBox(now,open){const faces=[0,1,2,3];for(const f of faces){for(let i=0;i<120;i++){const u=hash(i+f*701)*2-1,v=hash(i+f*911),p=surfacePoint(f,u,v),shade=.42+.58*(.5+.5*Math.sin(u*3+v*2+f));put(p,glyphs[(i*7+f*3)%glyphs.length],palette[(Math.floor(shade*8)+f)%palette.length],4.6,.86)}}
- // Three-dimensional edges are also made of glyphs.
- for(let j=0;j<16;j++){const t=j/15,y=-.72+t*1.64;for(const [x,z] of [[-.78,-.78],[.78,-.78],[.78,.78],[-.78,.78]])put({x,y,z},'◆',palette[(j+2)%palette.length],5.2,.9)}
- // Interior lining, visible as a recessed top plane.
- if(open>.02){for(let i=0;i<240;i++){const x=(hash(i+4000)-.5)*1.35,z=(hash(i+4100)-.5)*1.35;put({x,y:.87,z},'@%#&'[i%4],['#b87a89','#d6a2a9','#8e526b','#e2bdc4'][i%4],4.8,.85)}}
- // Lid: a real hinged plane with depth and glyph-only surface.
- const a=ease(open)*1.62;function lid(x,z){return{x,y:.92+Math.sin(a)*(.68+(z+.78)*.35),z:-.78+(z+.78)*Math.cos(a)}}
- for(let i=0;i<150;i++){const x=(hash(i+6000)-.5)*1.5,z=(hash(i+6100)-.5)*1.5;put(lid(x,z),glyphs[(i*11)%glyphs.length],palette[(i+3)%palette.length],4.8,.9)}
- for(let j=0;j<18;j++){const t=j/17;segment(lid(-.78+t*1.56,-.78),lid(-.78+t*1.56,.78),palette[j%palette.length],.6)}
- // Lock shackle separates before lid opens.
- const lockOpen=ease(open*2.4);for(let i=0;i<24;i++){const a=Math.PI+(i/23)*Math.PI,x=.13*Math.cos(a),y=.02+.13*Math.sin(a)+lockOpen*.22;put({x,y,z:.805},i%3?'╱':'◆',palette[(i+4)%palette.length],5.4,.95)}
- for(let i=0;i<22;i++)put({x:(hash(i+900)-.5)*.19,y:-.05+(hash(i+930)-.5)*.23,z:.81},'◆',palette[(i+5)%palette.length],5,.95)
+function drawBox(open){
+ for(let f=0;f<4;f++)for(let i=0;i<94;i++){const u=hash(i+f*701)*2-1,v=hash(i+f*911),p=surfacePoint(f,u,v),shade=.4+.6*(.5+.5*Math.sin(u*3+v*2+f));put(p,glyphs[(i*7+f*3)%glyphs.length],palette[(Math.floor(shade*8)+f)%palette.length],4.3,.88)}
+ for(let j=0;j<14;j++){const t=j/13,y=-.72+t*1.64;for(const [x,z] of [[-.78,-.78],[.78,-.78],[.78,.78],[-.78,.78]])put({x,y,z},'◆',palette[(j+2)%palette.length],4.8,.9)}
+ if(open>.02)for(let i=0;i<150;i++){const x=(hash(i+4000)-.5)*1.35,z=(hash(i+4100)-.5)*1.35;put({x,y:.87,z},'@%#&'[i%4],['#b87a89','#d6a2a9','#8e526b','#e2bdc4'][i%4],4.4,.85)}
+ const a=ease(open)*1.62;
+ function lid(x,z){return{x,y:.92+Math.sin(a)*(.68+(z+.78)*.35),z:-.78+(z+.78)*Math.cos(a)}}
+ for(let i=0;i<110;i++){const x=(hash(i+6000)-.5)*1.5,z=(hash(i+6100)-.5)*1.5;put(lid(x,z),glyphs[(i*11)%glyphs.length],palette[(i+3)%palette.length],4.4,.9)}
+ for(let j=0;j<12;j++){const t=j/11;segment(lid(-.78+t*1.56,-.78),lid(-.78+t*1.56,.78),palette[j%palette.length],.55,6)}
+ const lockOpen=ease(open*2.4);for(let i=0;i<18;i++){const a=Math.PI+(i/17)*Math.PI,x=.13*Math.cos(a),y=.02+.13*Math.sin(a)+lockOpen*.22;put({x,y,z:.805},i%3?'╱':'◆',palette[(i+4)%palette.length],5,.95)}
+ for(let i=0;i<16;i++)put({x:(hash(i+900)-.5)*.19,y:-.05+(hash(i+930)-.5)*.23,z:.81},'◆',palette[(i+5)%palette.length],4.7,.95)
 }
-function petalPoint(layer,petal,u,v){const count=[9,10,11][layer],a=petal*Math.PI*2/count+layer*.22+rotation*.12,r0=[.08,.16,.23][layer],len=[.66,.56,.44][layer],width=[.29,.24,.18][layer],r=r0+u*len,side=(v-.5)*width*Math.sin(Math.PI*u),ang=a+u*.25;return{x:Math.cos(ang)*r-Math.sin(ang)*side,y:1.02+u*.37+Math.sin(Math.PI*u)*.19+layer*.035,z:Math.sin(ang)*r+Math.cos(ang)*side}}
-function drawVines(lift){for(let side of [-1,1]){let prev=null;for(let i=0;i<=54;i++){const t=i/54,p={x:side*(.035+Math.sin(t*5.5)*.24+t*.16),y:.12+t*.95*lift,z:Math.cos(t*4.2)*.1};if(prev)segment(prev,p,palette[(i%4)+5],.78);if(i%3===0)put(p,i%2?'╱':'◇',palette[5+(i%4)],4.6,.95);prev=p}
- for(let k=0;k<5;k++){const t=.16+k*.15,p={x:side*(.035+Math.sin(t*5.5)*.24+t*.16),y:.12+t*.95*lift,z:Math.cos(t*4.2)*.1},sgn=(k%2?1:-1)*side;for(let j=0;j<16;j++){const u=j/15,q={x:p.x+sgn*.28*u,y:p.y+.12*u,z:p.z+.06*u};put(q,j%4?'·':'◇',palette[5+(j+k)%4],4.3,.85)}}}}
-function drawRose(lift,now){if(lift<=0)return;drawVines(lift);const pts=[];for(let layer=0;layer<3;layer++){const n=[9,10,11][layer];for(let p=0;p<n;p++)for(let j=0;j<42;j++){const u=(j%7)/6,v=Math.floor(j/7)/5,q=petalPoint(layer,p,u,v);q.y+=lift*.72;pts.push({p:q,id:layer*10000+p*200+j,layer})}}
- pts.sort((a,b)=>project(a.p).z-project(b.p).z);for(const o of pts){const h=hash(o.id),col=palette[Math.floor(h*4)];put(o.p,glyphs[Math.floor(hash(o.id+19)*glyphs.length)],col,3.6+hash(o.id+2)*.8,.94)}
- for(let i=0;i<70;i++){const a=i*2.399,r=.015+hash(i)*.13;put({x:Math.cos(a)*r,y:1.08+lift*.72+hash(i+80)*.13,z:Math.sin(a)*r},i%3?'◆':'✦',palette[i%4],5.2,.98)}
+// Each petal is a curved 3D surface, sampled into tiny glyphs.
+// Outer layers open outward; inner layers curl upward into the rose centre.
+function petalPoint(layer,index,u,v){
+ const counts=[8,10,12],lengths=[.72,.60,.46],widths=[.34,.29,.23],bases=[.035,.055,.075];
+ const a=index*Math.PI*2/counts[layer]+layer*.19+rotation*.10;
+ const spread=(v-.5)*2,edge=Math.pow(Math.abs(spread),1.65);
+ const w=widths[layer]*Math.pow(Math.sin(Math.PI*(.08+u*.88)),.72);
+ const side=spread*w;
+ const radial=bases[layer]+u*lengths[layer]-(edge*.035*u);
+ const curl=Math.pow(u,2.2)*(.12+layer*.035);
+ const cup=edge*(.13+u*.045);
+ const rise=layer*.055+u*(layer===0?.08:.16)+Math.sin(u*Math.PI)*.10;
+ const x=Math.cos(a)*radial-Math.sin(a)*side;
+ const z=Math.sin(a)*radial+Math.cos(a)*side;
+ const y=.96+rise+cup+curl;
+ return{x,y,z};
 }
-function drawGreeting(alpha){if(alpha<=0)return;glyphText('Merry Christmas',W*.5,H*.83,Math.min(24,W*.055),alpha)}
-function drawButton(label,y){glyphText(label,W*.5,y,12,1);return{left:W*.5-100,right:W*.5+100,top:y-24,bottom:y+24}}
+function makeRoseSamples(){
+ const out=[];let id=0;
+ for(let layer=0;layer<3;layer++){
+  const count=[8,10,12][layer];
+  for(let p=0;p<count;p++)for(let iu=0;iu<7;iu++)for(let iv=0;iv<5;iv++){
+   const u=.035+iu*.155,v=.035+iv*.232;
+   out.push({layer,p,u,v,id:id++});
+  }
+ }
+ return out;
+}
+const roseSamples=makeRoseSamples();
+function drawStemAndLeaves(lift){
+ // A gently bending central stem and two curling side vines.
+ for(let side of [-1,1]){
+  let prev=null;
+  for(let i=0;i<=32;i++){const t=i/32,p={x:side*(.025+Math.sin(t*5.1)*.19+t*.13),y:.02+t*.96*lift,z:Math.cos(t*4.1)*.075};if(prev)segment(prev,p,greenPalette[i%4],.78,5);if(i%4===0)put(p,i%8?'·':'◇',greenPalette[i%4],4.1,.95);prev=p}
+  for(let k=0;k<4;k++){
+   const t=.18+k*.17,p={x:side*(.025+Math.sin(t*5.1)*.19+t*.13),y:.02+t*.96*lift,z:Math.cos(t*4.1)*.075},dir=(k%2?1:-1)*side;
+   // Leaf surface: pointed oval in 3D, with a visible glyph midrib.
+   for(let j=0;j<21;j++){const u=(j%7)/6,v=Math.floor(j/7)/2,shape=Math.sin(Math.PI*u),w=(v-.5)*.24*shape;
+    const q={x:p.x+dir*(u*.34),y:p.y+.13*u+shape*.035-Math.abs(w)*.25,z:p.z+w};
+    put(q,j%4===0?'◇':glyphs[(j+k)%glyphs.length],greenPalette[(j+k)%4],3.9,.92);
+   }
+   const tip={x:p.x+dir*.34,y:p.y+.13,z:p.z};segment(p,tip,greenPalette[1],.9,7);
+  }
+ }
+}
+function drawRose(lift,now){
+ if(lift<=0)return;drawStemAndLeaves(lift);
+ const samples=[];
+ for(const s of roseSamples){const p=petalPoint(s.layer,s.p,s.u,s.v);p.y+=lift*.72;samples.push({p,s,depth:project(p).z})}
+ samples.sort((a,b)=>a.depth-b.depth);
+ for(const item of samples){
+  const {p,s}=item,edge=Math.abs(s.v-.5)*2;
+  const light=clamp(.72+.22*Math.cos((s.p/([8,10,12][s.layer]))*Math.PI*2+rotation)+.10*(1-edge),.48,1);
+  const col=rosePalette[Math.floor(hash(s.id+37)*rosePalette.length*light)%rosePalette.length];
+  const ch=(s.u>.78&&s.v>.25&&s.v<.75)?'✦':glyphs[Math.floor(hash(s.id+19)*glyphs.length)];
+  put(p,ch,col,3.35+hash(s.id+2)*.55,.98);
+ }
+ // The rolled centre is a tight spiral, not a flat disk.
+ for(let i=0;i<76;i++){const t=i/75,a=t*Math.PI*7+rotation,r=.018+t*.105;put({x:Math.cos(a)*r,y:1.13+lift*.72+t*.035,z:Math.sin(a)*r},i%5===0?'✦':(i%2?'@':'◇'),rosePalette[i%rosePalette.length],4.4,.98)}
+}
+function drawGreeting(alpha){if(alpha>0)glyphText('Merry Christmas',W*.5,H*.83,Math.min(23,W*.052),alpha)}
 let buttonZone=null;
-function render(now){if(now-lastDraw<40)return;lastDraw=now;frame++;background(now);const elapsed=(now-phaseAt)/1000;let box=0,open=0,lift=0,greet=0;
+function render(now){
+ if(now-lastDraw<50)return;lastDraw=now;frame++;background(now);
+ const elapsed=(now-phaseAt)/1000;let box=0,open=0,lift=0,greet=0;
  if(phase==='start'){glyphText('READY',W*.5,H*.72,13,1);buttonZone={type:'ready',left:W*.5-95,right:W*.5+95,top:H*.72-25,bottom:H*.72+25}}
  if(phase==='intro'){const t=clamp(elapsed/3.1,0,1);box=ease((t-.12)/.88);if(t>=1){phase='box';phaseAt=now}}
  if(phase==='box'){box=1;rotation=mix(-.38,0,ease(elapsed/3.2));glyphText('OPEN',W*.5,H*.82,13,1);buttonZone={type:'open',left:W*.5-95,right:W*.5+95,top:H*.82-25,bottom:H*.82+25}}
  if(phase==='opening'){open=ease(elapsed/2.2);box=elapsed<3.1?1-ease((elapsed-2.1)/1):0;lift=ease((elapsed-.45)/2.7);greet=ease((elapsed-4.1)/2.4);if(elapsed>6.6){phase='final';phaseAt=now}}
- if(phase==='final'){lift=1;greet=1;if(!reduced)rotation+=.00065;glyphText('ACCEPT',W*.5,H*.91,12,1);buttonZone={type:'accept',left:W*.5-100,right:W*.5+100,top:H*.91-24,bottom:H*.91+24}}
- if(phase==='accepted'){lift=1;greet=1;if(!reduced)rotation+=.00065;buttonZone=null}
- if(box>.005)drawBox(now,open);if(lift>0)drawRose(lift,now);if(greet>0)drawGreeting(greet);
- // Small glyph-only snow at the foreground gives the scene depth.
- for(let i=0;i<24;i++){const x=(hash(i+800)*W+Math.sin(now*.0004+i)*9)%W,y=(hash(i+900)*H+now*.025)%(H+8);ctx.globalAlpha=.6;ctx.fillStyle=palette[i%4];ctx.font='5px monospace';ctx.fillText(i%4?'·':'✦',x,y)}ctx.globalAlpha=1;
+ if(phase==='final'){lift=1;greet=1;if(!reduced)rotation+=.00055;glyphText('ACCEPT',W*.5,H*.91,12,1);buttonZone={type:'accept',left:W*.5-100,right:W*.5+100,top:H*.91-24,bottom:H*.91+24}}
+ if(phase==='accepted'){lift=1;greet=1;if(!reduced)rotation+=.00055;buttonZone=null}
+ if(box>.005)drawBox(open);if(lift>0)drawRose(lift,now);if(greet>0)drawGreeting(greet);
+ for(let i=0;i<18;i++){const x=(hash(i+800)*W+Math.sin(now*.0004+i)*8)%W,y=(hash(i+900)*H+now*.021)%(H+8);ctx.globalAlpha=.55;ctx.fillStyle=palette[i%4];ctx.font='4.5px monospace';ctx.fillText(i%4?'·':'✦',x,y)}ctx.globalAlpha=1;
 }
 function loop(now){render(now);requestAnimationFrame(loop)}requestAnimationFrame(loop);
-canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(!buttonZone||x<buttonZone.left||x>buttonZone.right||y<buttonZone.top||y>buttonZone.bottom)return;const type=buttonZone.type;if(type==='ready'){phase='intro';phaseAt=performance.now();buttonZone=null}else if(type==='open'){phase='opening';phaseAt=performance.now();buttonZone=null}else if(type==='accept'){phase='accepted';phaseAt=performance.now();requestAnimationFrame(()=>{const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;out.getContext('2d').drawImage(canvas,0,0);out.toBlob(async blob=>{if(!blob)return;const file=new File([blob],'frosted-christmas.png',{type:'image/png'});try{if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();URL.revokeObjectURL(a.href)}}catch(err){if(err.name!=='AbortError'){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click()}}},'image/png')})}});
+canvas.addEventListener('pointerdown',e=>{
+ const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ if(!buttonZone||x<buttonZone.left||x>buttonZone.right||y<buttonZone.top||y>buttonZone.bottom)return;
+ const type=buttonZone.type;
+ if(type==='ready'){phase='intro';phaseAt=performance.now();buttonZone=null}
+ else if(type==='open'){phase='opening';phaseAt=performance.now();buttonZone=null}
+ else if(type==='accept'){
+  phase='accepted';phaseAt=performance.now();
+  requestAnimationFrame(()=>{const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;out.getContext('2d').drawImage(canvas,0,0);
+   out.toBlob(async blob=>{if(!blob)return;const file=new File([blob],'frosted-christmas.png',{type:'image/png'});
+    try{if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();URL.revokeObjectURL(a.href)}}
+    catch(err){if(err.name!=='AbortError'){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click()}}
+   },'image/png');
+  });
+ }
+});
 addEventListener('keydown',e=>{if(e.key==='Enter'&&buttonZone){const y=(buttonZone.top+buttonZone.bottom)/2;canvas.dispatchEvent(new PointerEvent('pointerdown',{clientX:W/2,clientY:y}))}});
 })();
 </script>

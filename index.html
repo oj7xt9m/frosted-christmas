@@ -132,12 +132,12 @@ function drawGreeting(now,alpha){
 }
 function scene(now){
  const elapsed=(now-phaseAt)/1000;let giftAlpha=1,roseLift=0,greeting=0;
- if(phase==='idle'){codeField(now,.8)}
- if(phase==='intro'){let t=clamp(elapsed/3.5,0,1);codeField(now,1-t*.82);giftAlpha=ease((t-.25)/.75);if(t>=1){phase='box';phaseAt=now;action.textContent='OPEN';action.classList.add('visible')}}
- if(phase==='box'){giftAlpha=1;if(!reduced)rotation+=.003; if(elapsed>4.2){action.classList.add('visible')}}
+ let codeOpacity=0;if(phase==='idle'){codeOpacity=.8}
+ if(phase==='intro'){let t=clamp(elapsed/3.5,0,1);codeOpacity=1-t*.82;giftAlpha=ease((t-.25)/.75);if(t>=1){phase='box';phaseAt=now;action.textContent='OPEN';action.classList.add('visible')}}
+ if(phase==='box'){giftAlpha=1;rotation=mix(-.45,0,ease(elapsed/3.8)); if(elapsed>4.2){action.classList.add('visible')}}
  if(phase==='opening'){opening=ease(elapsed/2.1);giftAlpha=1;roseLift=ease((elapsed-.5)/2.4);if(elapsed>2.5)giftAlpha=1-ease((elapsed-2.5)/1.25);greeting=ease((elapsed-4.4)/2.4);if(elapsed>5.2){phase='final';phaseAt=now;action.textContent='ACCEPT';action.classList.add('visible')}}
  if(phase==='final'||phase==='accepted'){giftAlpha=0;roseLift=1;greeting=1;if(!drag&&!reduced)rotation+=.0015}
- background(now);
+ background(now);if(codeOpacity>0)codeField(now,codeOpacity);
  // Snow particles in foreground, rendered after scenery but before central subject.
  if(giftAlpha>.01){c.save();c.globalAlpha=giftAlpha;drawBox(now,phase==='opening'?opening:0);c.restore()}
  if(roseLift>0)drawRose(now,roseLift);

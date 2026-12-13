@@ -89,17 +89,17 @@ function boxPoint(face,u,v){let s=.77;if(face===0)return{x:u*s,y:v,z:-s};if(face
 function drawBox(now,openT=0){
  const h=.72,top=1.03,base=-.72,lidLift=ease(openT);
  // Deep golden box body; all visible surfaces are character grids, not image textures.
- polygon([{x:-h,y:base,z:-h},{x:h,y:base,z:-h},{x:h,y:top,z:-h},{x:-h,y:top,z:-h}],'#765024','#e7c879');
- polygon([{x:h,y:base,z:-h},{x:h,y:base,z:h},{x:h,y:top,z:h},{x:h,y:top,z:-h}],'#5a3b1e','#d8b66c');
- polygon([{x:-h,y:base,z:h},{x:h,y:base,z:h},{x:h,y:top,z:h},{x:-h,y:top,z:h}],'#80582d','#e9cb80');
+ polygon([{x:-h,y:base,z:-h},{x:h,y:base,z:-h},{x:h,y:top,z:-h},{x:-h,y:top,z:-h}],'#76502422','#e7c879');
+ polygon([{x:h,y:base,z:-h},{x:h,y:base,z:h},{x:h,y:top,z:h},{x:h,y:top,z:-h}],'#5a3b1e22','#d8b66c');
+ polygon([{x:-h,y:base,z:h},{x:h,y:base,z:h},{x:h,y:top,z:h},{x:-h,y:top,z:h}],'#80582d22','#e9cb80');
  const faces=[0,1,2,3];for(let f of faces){for(let i=0;i<430;i++){let u=hash(i+f*500)-.5,v=hash(i+f*900+20),p=boxPoint(f,u*1.85,v*(top-base)+base);let color=GOLD[Math.floor(hash(i+f*70)*GOLD.length)];glyph(p,G[Math.floor(hash(i+f*100)*G.length)],color,6+hash(i+f)*2,.55+hash(i+f*3)*.4)}}
  // Gold corner seams and engraved bands.
  for(let y of [base+.08,top-.08]){line({x:-h,y,z:h+.01},{x:h,y,z:h+.01},'#ffe5a1',2,.85);line({x:h+.01,y,z:-h},{x:h+.01,y,z:h},'#f7d88a',2,.75)}
  // Inner crimson velvet/cotton cushion visible as lid opens.
- if(openT>.04){let a=ease(openT);polygon([{x:-.68,y:top-.05,z:-.68},{x:.68,y:top-.05,z:-.68},{x:.68,y:top-.05,z:.68},{x:-.68,y:top-.05,z:.68}],'#741e37','#e36a76');for(let i=0;i<260;i++){let x=(hash(i+1000)-.5)*1.25,z=(hash(i+1100)-.5)*1.25;glyph({x,y:top-.035+hash(i)*.018,z},['@','%','▓','▒','✦'][i%5],RED[i%4],7+hash(i)*3,.6+a*.35)}}
+ if(openT>.04){let a=ease(openT);polygon([{x:-.68,y:top-.05,z:-.68},{x:.68,y:top-.05,z:-.68},{x:.68,y:top-.05,z:.68},{x:-.68,y:top-.05,z:.68}],'#741e3733','#e36a76');for(let i=0;i<260;i++){let x=(hash(i+1000)-.5)*1.25,z=(hash(i+1100)-.5)*1.25;glyph({x,y:top-.035+hash(i)*.018,z},['@','%','▓','▒','✦'][i%5],RED[i%4],7+hash(i)*3,.6+a*.35)}}
  // Hinged lid rotates back and rises away from the viewer.
  let ang=lidLift*1.72, lid=(x,z)=>({x,y:top+Math.sin(ang)*(.7+z*.35),z:-.69+(z+.69)*Math.cos(ang)}); 
- polygon([lid(-.77,-.77),lid(.77,-.77),lid(.77,.77),lid(-.77,.77)],'#bd9147','#ffe5a1');
+ polygon([lid(-.77,-.77),lid(.77,-.77),lid(.77,.77),lid(-.77,.77)],'#bd914722','#ffe5a1');
  for(let i=0;i<330;i++){let x=(hash(i+1200)-.5)*1.48,z=(hash(i+1300)-.5)*1.48,p=lid(x,z);glyph(p,G[Math.floor(hash(i+1400)*G.length)],GOLD[i%4],7,.75)}
  // Raised frame/ribbon and the central antique lock on front face.
  line({x:-.12,y:base,z:h+.025},{x:-.12,y:top,z:h+.025},'#f7dc91',4,.9);line({x:.12,y:base,z:h+.025},{x:.12,y:top,z:h+.025},'#e9c779',4,.9);
@@ -109,9 +109,9 @@ function drawBox(now,openT=0){
 }
 function rosePetal(layer,a,u,v){let radius=[.33,.25,.16][layer],length=[.72,.58,.43][layer],width=[.27,.22,.17][layer],spread=ease(opening);let r=radius+length*u*spread,side=(v-.5)*width*Math.sin(Math.PI*u)*spread,ang=a+(u-.15)*.24;return{x:Math.cos(ang)*r-Math.sin(ang)*side,y:1.04+u*.42+Math.sin(Math.PI*u)*.23+layer*.055,z:Math.sin(ang)*r+Math.cos(ang)*side}}
 function drawVines(now,lift){
- const stemY=1.1+lift*.55;line({x:0,y:.2,z:0},{x:0,y:stemY,z:0},'#62a978',2,.95);
- for(let side of [-1,1]){let pts=[];for(let i=0;i<=90;i++){let t=i/90,x=side*(.04+Math.sin(t*5.4)*.25+t*.14),y=.23+t*.9*lift,z=Math.cos(t*4.5)*.08;pts.push({x,y,z})}for(let i=1;i<pts.length;i++)line(pts[i-1],pts[i],i%4?'#65a879':'#b8d6a0',1.5,.9);
- for(let k=0;k<5;k++){let t=.17+k*.145,idx=Math.floor(t*90),p=pts[idx],sgn=(k%2?1:-1)*side;let end={x:p.x+sgn*.28,y:p.y+.12,z:p.z+.06};line(p,end,'#72b984',1.2,.95);for(let j=0;j<38;j++){let u=hash(j+k*90),v=hash(j+k*200);glyph({x:mix(p.x,end.x,u),y:mix(p.y,end.y,u)+v*.045,z:mix(p.z,end.z,u)},j%3?'◇':'✦',GREEN[j%4],6+v*2,.8)}}}
+ const stemY=1.1+lift*.55;line({x:0,y:.2,z:0},{x:0,y:stemY,z:0},'#62a978',2,.34);
+ for(let side of [-1,1]){let pts=[];for(let i=0;i<=90;i++){let t=i/90,x=side*(.04+Math.sin(t*5.4)*.25+t*.14),y=.23+t*.9*lift,z=Math.cos(t*4.5)*.08;pts.push({x,y,z})}for(let i=1;i<pts.length;i++)line(pts[i-1],pts[i],i%4?'#65a879':'#b8d6a0',1.5,.32);
+ for(let k=0;k<5;k++){let t=.17+k*.145,idx=Math.floor(t*90),p=pts[idx],sgn=(k%2?1:-1)*side;let end={x:p.x+sgn*.28,y:p.y+.12,z:p.z+.06};line(p,end,'#72b984',1.2,.35);for(let j=0;j<38;j++){let u=hash(j+k*90),v=hash(j+k*200);glyph({x:mix(p.x,end.x,u),y:mix(p.y,end.y,u)+v*.045,z:mix(p.z,end.z,u)},j%3?'◇':'✦',GREEN[j%4],6+v*2,.8)}}}
  // Fine ice crystals along the green vines.
  for(let i=0;i<45;i++){let t=hash(i+500),side=i%2?1:-1;glyph({x:side*(.04+Math.sin(t*5.4)*.25+t*.14),y:.25+t*.85*lift,z:Math.cos(t*4.5)*.08},i%3?'·':'✦',i%2?'#9bdcf0':'#d5f6ff',6,.8)}
 }
@@ -134,7 +134,7 @@ function scene(now){
  const elapsed=(now-phaseAt)/1000;let giftAlpha=1,roseLift=0,greeting=0;
  let codeOpacity=0;if(phase==='idle'){codeOpacity=.8}
  if(phase==='intro'){let t=clamp(elapsed/3.5,0,1);codeOpacity=1-t*.82;giftAlpha=ease((t-.25)/.75);if(t>=1){phase='box';phaseAt=now;action.textContent='OPEN';action.classList.add('visible')}}
- if(phase==='box'){giftAlpha=1;rotation=mix(-.45,0,ease(elapsed/3.8)); if(elapsed>4.2){action.classList.add('visible')}}
+ if(phase==='box'){giftAlpha=1;rotation=mix(-.45,0,ease((now-phaseAt)/3800)); if(elapsed>4.2){action.classList.add('visible')}}
  if(phase==='opening'){opening=ease(elapsed/2.1);giftAlpha=1;roseLift=ease((elapsed-.5)/2.4);if(elapsed>2.5)giftAlpha=1-ease((elapsed-2.5)/1.25);greeting=ease((elapsed-4.4)/2.4);if(elapsed>5.2){phase='final';phaseAt=now;action.textContent='ACCEPT';action.classList.add('visible')}}
  if(phase==='final'||phase==='accepted'){giftAlpha=0;roseLift=1;greeting=1;if(!drag&&!reduced)rotation+=.0015}
  background(now);if(codeOpacity>0)codeField(now,codeOpacity);

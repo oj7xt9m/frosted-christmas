@@ -187,8 +187,8 @@ function render(now) {
     petals.forEach(({ pivot, layer }) => pivot.rotation.z = -.5 + open * (.38 + layer * .08));
     if (t > (reduced ? .4 : 2.55)) setState("message");
   } else if (state === "message" || state === "final" || state === "accepted") {
-    gift.visible = true; flower.visible = true; flower.scale.setScalar(1); flower.position.y = .65;
-    const bloom = ease(t / (reduced ? .1 : 1.25));
+    gift.visible = true; gift.scale.setScalar(1); flower.visible = true; flower.scale.setScalar(1); flower.position.y = .65;
+    const bloom = 1;
     petals.forEach(({ pivot, layer }) => pivot.rotation.z = -.5 + bloom * (.48 + layer * .08));
     flower.rotation.y += dt * .12;
     if (state === "message" && t > (reduced ? .2 : 1.35)) setState("final");

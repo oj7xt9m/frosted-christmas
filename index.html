@@ -1,19 +1,20 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <meta name="theme-color" content="#030812">
-  <title>Frosted Christmas</title>
-  <link rel="stylesheet" href="./src/styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030812">
+<meta name="description" content="A cinematic Christmas gift and flower experience made from light and glyphs.">
+<title>Frosted Christmas</title>
+<link rel="stylesheet" href="./Src/styles.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
 <body>
-  <main id="experience" aria-label="Frosted Christmas experience">
-    <iframe id="flower" title="The glyph flower" src="./src/flower-engine.html" loading="eager"></iframe>
-    <canvas id="overlay" aria-hidden="true"></canvas>
-    <button id="action" type="button" aria-label="Begin"> </button>
-    <div id="hint" aria-live="polite"></div>
-  </main>
-  <script type="module" src="./src/app.js"></script>
+<main id="experience" aria-label="Frosted Christmas interactive experience">
+<canvas id="ui" aria-hidden="true"></canvas>
+<button id="action" type="button" aria-label="Ready">Ready</button>
+<p id="status" class="sr-only" aria-live="polite"></p>
+</main>
+<script type="module" src="./Src/app.js"></script>
 </body>
 </html>
